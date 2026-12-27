@@ -267,6 +267,7 @@ function _audioname(t){return t.replace(/\//g,'').replace(/'/g,'').replace(/[()]
 function _audioname(t){return t.replace(/\//g,'').replace(/'/g,'').replace(/[()]/g,'').replace(/&/g,'and').replace(/\s+/g,'_').replace(/_+/g,'_')+'.mp3';}
 function _audioname(t){return t.replace(/\//g,'').replace(/'/g,'').replace(/[()]/g,'').replace(/&/g,'and').replace(/\s+/g,'_').replace(/_+/g,'_')+'.mp3';}
 function _audioname(t){return t.replace(/\//g,'').replace(/'/g,'').replace(/[()]/g,'').replace(/&/g,'and').replace(/\s+/g,'_').replace(/_+/g,'_')+'.mp3';}
+function _audioname(t){return t.replace(/\//g,'').replace(/'/g,'').replace(/[()]/g,'').replace(/&/g,'and').replace(/\s+/g,'_').replace(/_+/g,'_')+'.mp3';}
 function speak(text,rate){
   // MP3 优先（iOS/安卓都稳），失败再退回浏览器语音合成
   try{
@@ -275,6 +276,17 @@ function speak(text,rate){
     var p=a.play();
     if(p&&p.catch){p.catch(function(){_tts(text,rate);});}
   }catch(e){_tts(text,rate);}
+}
+function _tts(text,rate){
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    if(!_gvoice){try{_gvoice=_pickVoice();}catch(e){}}
+    if(_gvoice)u.voice=_gvoice;
+    u.lang=(_gvoice&&_gvoice.lang)?_gvoice.lang:'en-GB';
+    u.rate=rate||0.95;u.pitch=1;
+    // ⚠️ 不能再包 setTimeout：iOS 会丢失用户手势，直接静音
+    speechSynthesis.speak(u);
+  }catch(e){}
 }
 function _tts(text,rate){
   try{
